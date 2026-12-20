@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сундучок</title>
+<meta name="claude:search" content="Сундучок — карточная игра в браузере для 3–8 игроков: угадывай у соперников карты нужного достоинства, количества и мастей и собирай четвёрки в сундучки. Можно играть против компьютера трёх уровней или с друзьями на одном телефоне. Тёмно-винный игровой стол, латунный сундук, магазин подсказок за монеты, статистика побед. Похожа на «Дипломат» и Go Fish.">
+<meta name="theme-color" content="#3a1224">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#3a1224;--bg2:#4b1a31;--bg3:#5e2440;--line:#7a3656;--ink:#fbefe3;--mute:#e0bfc9;--gold:#f2b544;--gold2:#ffd27a;--red:#d7263d;--card:#fffaf2;--cink:#1b1b22;--cred:#c8102e;--ok:#7fd18b;--bad:#ff8a8a;--cw:46px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:12px 16px 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;background:var(--gold);color:#2a0c18;font-weight:700;font-size:17px;box-shadow:0 3px 0 #b07a1c}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b07a1c}
+.btn.alt{background:var(--bg3);color:var(--ink);box-shadow:0 3px 0 #2a0c18}
+.btn.small{min-height:40px;padding:6px 14px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--bg2);font-weight:500;white-space:nowrap}
+.coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe7a3,#e2a230 60%,#a8701a);display:inline-block;flex:none}
+.hide{display:none!important}
+.muted{color:var(--mute)}
+input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+
+/* ---------- меню ---------- */
+#menu .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:16px 0 8px}
+#menu h1{font-size:clamp(40px,8vw,64px);color:var(--gold)}
+#menu .lead{font-size:18px;max-width:34ch;margin:14px 0 0}
+#menu .art{width:100%;max-width:420px;justify-self:center}
+.panel{background:var(--bg2);border-radius:20px;padding:18px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row+.row{margin-top:14px}
+.lbl{font-weight:500;width:110px;flex:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;min-width:44px;padding:6px 14px;border-radius:12px;background:var(--bg3);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a0c18}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.friend{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:8px}
+@media(max-width:640px){#menu .hero{grid-template-columns:1fr}#menu .art{max-width:300px;grid-row:1}.lbl{width:100%}}
+
+/* ---------- игра ---------- */
+#game{display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg2);position:sticky;top:0;z-index:5}
+.top h2{font-size:18px;color:var(--gold);margin-right:auto}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bg3);flex:none}
+.icon svg{width:22px;height:22px}
+#seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px 16px 0;max-width:980px;margin:0 auto;width:100%}
+.seat{position:relative;background:var(--bg2);border:2px solid transparent;border-radius:16px;padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;text-align:left;transition:border-color .2s,transform .2s}
+.seat.turn{border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,181,68,.18)}
+.seat.pick{cursor:pointer;background:var(--bg3)}
+.seat.pick:hover{transform:translateY(-2px)}
+.seat.sel{border-color:var(--ok);background:#2f5a3c}
+.seat.out{opacity:.5}
+.ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;grid-row:span 2;font-family:Unbounded,sans-serif;font-size:16px}
+.seat .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .st{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.seat .st b{color:var(--ink)}
+.mini{display:inline-block;width:12px;height:16px;border-radius:3px;background:repeating-linear-gradient(45deg,#a3203f 0 3px,#c8384f 3px 6px);border:1.5px solid #fff3;vertical-align:-3px}
+.chico{width:18px;height:16px;vertical-align:-3px}
+.notes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;font-size:13px}
+.notes span{background:#0003;border-radius:6px;padding:1px 6px}
+.notes .no{color:var(--bad)}
+.badge{position:absolute;top:-8px;right:8px;font-size:12px;background:var(--gold);color:#2a0c18;border-radius:8px;padding:1px 7px;font-weight:700}
+.think::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.2}}
+
+#feed{max-width:980px;width:100%;margin:12px auto 0;padding:0 16px;display:flex;flex-direction:column;gap:4px;min-height:96px}
+#feed p{margin:0;padding:6px 12px;border-radius:10px;background:#0002;color:var(--mute);font-size:15px}
+#feed p:last-child{background:var(--bg3);color:var(--ink);font-weight:500;font-size:16px}
+#feed p.take{border-left:4px solid var(--ok)}#feed p.miss{border-left:4px solid var(--bad)}#feed p.chest{border-left:4px solid var(--gold)}#feed p.service{border-left:4px solid #b88cff}#feed p.shield{border-left:4px solid #8cc8ff}
+
+#act{max-width:980px;width:100%;margin:12px auto 0;padding:0 16px}
+.box{background:var(--bg2);border-radius:18px;padding:14px}
+.box h3{font-size:17px;margin-bottom:10px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:14px}
+.crumbs span{background:var(--bg3);padding:3px 10px;border-radius:99px}
+.ranks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ranks button,.cnts button,.suits button,.tg button{min-height:48px;border-radius:12px;background:var(--card);color:var(--cink);font-weight:700;font-size:18px;position:relative}
+.ranks button i{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.ranks button i::before{content:attr(data-d);font-style:normal;font-size:10px;color:var(--cred);letter-spacing:1px}
+.ranks button.have{box-shadow:inset 0 0 0 3px var(--gold)}
+.cnts,.suits{display:flex;gap:8px}
+.cnts button,.suits button{flex:1;font-size:24px}
+.suits button.r{color:var(--cred)}
+.suits button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 0 0 3px #2a0c18}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.tg button{padding:6px 14px;font-size:16px;background:var(--bg3);color:var(--ink)}
+.actrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.wait{display:flex;align-items:center;gap:10px;font-size:17px}
+
+#me{max-width:980px;width:100%;margin:12px auto 0;padding:0 16px 20px;flex:1}
+.mehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.mehead b{font-family:Unbounded,sans-serif;font-size:16px}
+.chests{display:flex;flex-wrap:wrap;gap:6px}
+.chests span{display:inline-flex;align-items:center;gap:4px;background:#0003;border:1px solid var(--gold);color:var(--gold2);border-radius:8px;padding:2px 8px;font-weight:700;font-size:14px}
+#hand{display:flex;flex-wrap:wrap;gap:12px 16px;padding:6px 2px}
+.grp{display:flex;padding:0;border-radius:10px;transition:transform .15s}
+.grp:hover{transform:translateY(-4px)}
+.grp .card+.card{margin-left:calc(var(--cw)*-0.55)}
+.grp.on .card{box-shadow:0 0 0 3px var(--gold),0 4px 8px #0006}
+.card{width:var(--cw);aspect-ratio:5/7;border-radius:7px;background:var(--card);color:var(--cink);position:relative;box-shadow:0 3px 6px #0006;flex:none;font-family:Rubik,sans-serif;font-weight:700;user-select:none}
+.card.r{color:var(--cred)}
+.card .c1{position:absolute;top:2px;left:4px;font-size:calc(var(--cw)*.3);line-height:1;text-align:center}
+.card .c1 small{display:block;font-size:.85em}
+.card .c2{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.5);padding-top:14%}
+.card.big{--cw:72px}
+.fly{position:fixed;z-index:50;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s;pointer-events:none}
+@media(min-width:700px){:root{--cw:58px}}
+@media(min-width:1000px){:root{--cw:70px}}
+@media(max-width:520px){.top h2{display:none}.top{gap:6px;padding:8px 12px}.top .pill{padding:4px 8px}.top .btn.small{padding:6px 10px}.top .sp{margin-right:auto}}
+
+/* ---------- листы и окна ---------- */
+.over{position:fixed;inset:0;background:#14040bcc;z-index:40;display:grid;place-items:end center;padding:0}
+.sheet{background:var(--bg2);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 24px;animation:up .25s ease-out}
+@media(min-width:700px){.over{place-items:center}.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:22px;color:var(--gold);margin-bottom:6px}
+.sheet .x{float:right}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px;border-radius:14px;background:var(--bg3);margin-top:8px;text-align:left;width:100%}
+.svc b{font-size:16px}.svc small{color:var(--mute);font-size:14px;grid-column:1}
+.svc .pr{grid-row:span 2;grid-column:2;display:flex;align-items:center;gap:6px;font-weight:700}
+.svc[disabled]{opacity:.5}
+.svc em{font-style:normal;color:var(--bad);font-size:13px;grid-column:1}
+.rules p,.rules li{max-width:62ch}
+.rules li{margin:6px 0}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat div{background:var(--bg3);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-family:Unbounded,sans-serif;font-size:26px;color:var(--gold)}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--gold)}
+.bar span{background:#0003;border-radius:6px;overflow:hidden}
+.res{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bg3);margin-top:6px}
+.res.win{background:#5a4418;border:2px solid var(--gold)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:45;background:var(--bg3);border:2px solid var(--gold);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px);box-shadow:0 8px 24px #0008}
+#cover{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}
+#cover h2{font-size:28px;color:var(--gold);margin:16px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chest" viewBox="0 0 36 32"><path d="M3 13h30v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#8a4b22"/><path d="M3 13c0-6 6-10 15-10s15 4 15 10z" fill="#a85d2b"/><rect x="3" y="12" width="30" height="3" fill="#f2b544"/><rect x="8" y="4" width="3" height="26" fill="#f2b544"/><rect x="25" y="4" width="3" height="26" fill="#f2b544"/><rect x="15" y="12" width="6" height="8" rx="1.5" fill="#ffd27a" stroke="#6b3a17"/></symbol>
+</svg>
+
+<!-- ================= МЕНЮ ================= -->
+<main id="menu" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Сундучок</h1>
+      <p class="lead">Спрашивай у соперников карты, угадывай количество и масти, собирай четвёрки в сундучки. У кого больше сундучков — тот и выиграл.</p>
+      <div class="row" style="margin-top:16px">
+        <span class="pill"><span class="coin"></span><b id="mCoins">0</b> монет</span>
+        <span class="pill" id="mWins">Побед: 0</span>
+      </div>
+    </div>
+    <svg class="art" viewBox="0 0 400 300" role="img" aria-label="Открытый сундук с картами">
+      <ellipse cx="200" cy="270" rx="170" ry="18" fill="#2a0c18"/>
+      <g transform="rotate(-18 150 120)"><rect x="110" y="40" width="70" height="98" rx="8" fill="#fffaf2"/><text x="122" y="68" font-size="24" font-weight="700" fill="#1b1b22" font-family="Rubik">Т</text><text x="145" y="110" font-size="40" fill="#1b1b22">♠</text></g>
+      <g transform="rotate(-4 200 110)"><rect x="165" y="28" width="70" height="98" rx="8" fill="#fffaf2"/><text x="176" y="56" font-size="24" font-weight="700" fill="#c8102e" font-family="Rubik">Т</text><text x="198" y="98" font-size="40" fill="#c8102e">♥</text></g>
+      <g transform="rotate(12 250 120)"><rect x="220" y="38" width="70" height="98" rx="8" fill="#fffaf2"/><text x="231" y="66" font-size="24" font-weight="700" fill="#c8102e" font-family="Rubik">Т</text><text x="253" y="108" font-size="40" fill="#c8102e">♦</text></g>
+      <g transform="rotate(26 290 140)"><rect x="262" y="62" width="70" height="98" rx="8" fill="#fffaf2"/><text x="273" y="90" font-size="24" font-weight="700" fill="#1b1b22" font-family="Rubik">Т</text><text x="295" y="132" font-size="40" fill="#1b1b22">♣</text></g>
+      <path d="M70 150 Q200 92 330 150 L330 168 L70 168 Z" fill="#6b3517"/>
+      <rect x="60" y="150" width="280" height="115" rx="12" fill="#8a4b22"/>
+      <rect x="60" y="150" width="280" height="16" fill="#f2b544"/>
+      <rect x="60" y="210" width="280" height="8" fill="#6b3517"/>
+      <rect x="95" y="150" width="14" height="115" fill="#f2b544"/>
+      <rect x="291" y="150" width="14" height="115" fill="#f2b544"/>
+      <rect x="180" y="166" width="40" height="46" rx="8" fill="#ffd27a" stroke="#6b3517" stroke-width="3"/>
+      <circle cx="200" cy="184" r="6" fill="#6b3517"/><rect x="197" y="186" width="6" height="14" fill="#6b3517"/>
+    </svg>
+  </div>
+
+  <div class="panel" id="resumeBox" hidden>
+    <div class="row"><b style="margin-right:auto">Есть незаконченная партия</b><button class="btn" id="resume">Продолжить</button></div>
+  </div>
+
+  <section class="panel" id="onlineBox" aria-labelledby="h-net">
+    <h3 id="h-net" style="font-size:18px">По сети</h3>
+    <p class="muted" style="margin:6px 0 12px">Каждый играет со своего телефона. Создай комнату и отправь друзьям ссылку или код из 5 букв.</p>
+    <div class="row"><label class="lbl" for="netName">Твоё имя</label><input type="text" id="netName" maxlength="16" placeholder="Как тебя зовут" style="max-width:260px"></div>
+    <div class="row"><button class="btn" id="netCreate">Создать комнату</button></div>
+    <div class="row"><label class="lbl" for="netCode">Есть код?</label><input type="text" id="netCode" maxlength="5" placeholder="ABCDE" autocomplete="off" style="max-width:150px;text-transform:uppercase;letter-spacing:3px;font-weight:700"><button class="btn alt" id="netJoin">Войти</button></div>
+    <div class="row" id="netBackRow" hidden><button class="btn alt small" id="netBack"></button></div>
+    <p id="netErr" role="status" style="margin:10px 0 0;color:var(--bad)"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-ai">
+    <h3 id="h-ai" style="font-size:18px;margin-bottom:14px">Против компьютера</h3>
+    <div class="row"><label class="lbl" for="myName">Твоё имя</label><input type="text" id="myName" maxlength="16" placeholder="Игрок" style="max-width:260px"></div>
+    <div class="row"><span class="lbl">Соперников</span><div class="seg" id="segN"></div></div>
+    <div class="row"><span class="lbl">Уровень</span><div class="seg" id="segL"></div></div>
+    <div class="row"><button class="btn" id="playAI">Играть</button></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-fr">
+    <h3 id="h-fr" style="font-size:18px">С друзьями на одном телефоне</h3>
+    <p class="muted" style="margin:6px 0 4px">Передавайте телефон по кругу: перед каждым ходом карты закрываются. Можно добавить компьютерных игроков.</p>
+    <div id="friends"></div>
+    <div class="row" style="margin-top:12px"><button class="btn alt small" id="addF">Добавить игрока</button><button class="btn" id="playFr">Начать</button></div>
+  </section>
+
+  <div class="links">
+    <button class="btn alt small" id="openRules">Правила</button>
+    <button class="btn alt small" id="openStats">Статистика</button>
+    <button class="btn alt small" id="openSound">Звук: вкл</button>
+  </div>
+</main>
+
+<!-- ================= КОМНАТА ================= -->
+<main id="lobby" class="wrap hide">
+  <div class="row" style="margin-top:6px"><button class="icon" id="lbBack" aria-label="В меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 style="font-size:22px;color:var(--gold)">Комната</h2></div>
+  <div class="panel" style="text-align:center">
+    <p class="muted" style="margin:0">Код комнаты</p>
+    <p id="lbCode" style="font-family:Unbounded,sans-serif;font-size:46px;letter-spacing:8px;color:var(--gold);margin:4px 0 10px"></p>
+    <p style="margin:0 0 10px;overflow-wrap:anywhere"><span id="lbLink" class="muted"></span></p>
+    <button class="btn alt small" id="lbCopy">Скопировать ссылку</button>
+  </div>
+  <div class="panel">
+    <h3 style="font-size:17px;margin-bottom:6px">Игроки <span id="lbCount" class="muted"></span></h3>
+    <div id="lbSeats"></div>
+    <div id="lbHost">
+      <div class="row" style="margin-top:14px"><span class="lbl">Компьютер</span><div class="seg" id="lbLevel"></div></div>
+      <div class="row"><button class="btn alt small" id="lbAddBot">Добавить компьютер</button><button class="btn" id="lbStart">Начать игру</button></div>
+    </div>
+    <p id="lbWait" class="muted" style="margin:14px 0 0"></p>
+  </div>
+  <div class="links"><button class="btn alt small" id="lbLeave">Выйти из комнаты</button></div>
+</main>
+
+<!-- ================= ИГРА ================= -->
+<div id="game" class="hide">
+  <header class="top">
+    <button class="icon" id="toMenu" aria-label="В меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>Сундучок</h2>
+    <span class="pill sp" id="turnNo">Ход 1</span>
+    <span class="pill"><span class="coin"></span><b id="gCoins">0</b></span>
+    <button class="btn small" id="openShop">Магазин</button>
+    <button class="icon" id="openRules2" aria-label="Правила"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17.2v.1"/></svg></button>
+  </header>
+  <section id="seats" aria-label="Соперники"></section>
+  <section id="feed" aria-live="polite" aria-label="Ход игры"></section>
+  <section id="act"></section>
+  <section id="me" aria-label="Мои карты">
+    <div class="mehead"><b id="meName">Мои карты</b><span class="pill" id="meCount"></span><span class="chests" id="meChests"></span></div>
+    <div id="hand"></div>
+  </section>
+</div>
+
+<div id="overlay" class="over hide"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="hide"></div>
+<div id="cover" class="hide"></div>
+
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const S = window.Sunduchok;
+const { Game, AI, RANKS, SUITS, SUIT_SYM, RED, SERVICES, short, rname, crank, csuit, sortHand } = S;
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COLORS = ['#e07a2f', '#3f8fd2', '#8e5bd6', '#2fa37a', '#d64b7d', '#c9a227', '#4fb3b3', '#9b6b4a'];
+const BOT_NAMES = ['Асель', 'Ерлан', 'Дана', 'Тимур', 'Айгерим', 'Нурлан', 'Мадина', 'Арман', 'Жанна', 'Бауыржан'];
+const LEVELS = { easy: 'Новичок', normal: 'Игрок', hard: 'Мастер' };
+const KEY = 'sunduchok.v1';
+const REWARD = { chest: 5, win: 25, play: 5 };
+
+/* ---------- профиль (хранится в этом браузере) ---------- */
+let prof = { coins: 150, name: '', nAI: 3, level: 'normal', sound: true, friends: null, save: null,
+  stats: { games: 0, wins: 0, chests: 0, best: 0, streak: 0, bestStreak: 0, lv: {} } };
+try { const raw = localStorage.getItem(KEY); if (raw) prof = Object.assign(prof, JSON.parse(raw)); } catch (e) {}
+const saveProf = () => { try { localStorage.setItem(KEY, JSON.stringify(prof)); } catch (e) {} };
+
+/* ---------- звук ---------- */
+let ac = null;
+function beep(kind) {
+  if (!prof.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { take: [523, 784], chest: [523, 659, 784, 1046], miss: [220, 165], tap: [880], win: [523, 659, 784, 1046, 1318], shop: [988, 1318] }[kind] || [440];
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.09;
+      o.type = kind === 'miss' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) {}
+}
+
+/* ---------- состояние интерфейса ---------- */
+const ui = { mode: null, g: null, viewer: 0, target: null, suits: [], lastSeq: 0, timer: null, hold: false, cover: false, earned: 0 };
+const g = () => ui.g;
+
+function cardHTML(c, cls) {
+  const r = crank(c), s = csuit(c);
+  return `<span class="card ${RED[s] ? 'r' : ''} ${cls || ''}" aria-label="${esc(rname(r))} ${SUIT_SYM[s]}"><span class="c1">${short(r)}<small>${SUIT_SYM[s]}</small></span><span class="c2">${SUIT_SYM[s]}</span></span>`;
+}
+const chestIco = '<svg class="chico" aria-hidden="true"><use href="#chest"/></svg>';
+const initials = n => esc(n.trim().slice(0, 1).toUpperCase() || '?');
+
+/* ================= МЕНЮ ================= */
+function seg(el, items, val, on) {
+  el.innerHTML = items.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(val)}">${t}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; on(b.dataset.v); seg(el, items, b.dataset.v, on); beep('tap'); };
+}
+function drawMenu() {
+  $('mCoins').textContent = prof.coins;
+  $('mWins').textContent = `Побед: ${prof.stats.wins} из ${prof.stats.games}`;
+  $('myName').value = prof.name;
+  seg($('segN'), [2, 3, 4, 5, 6, 7].map(n => [n, n]), prof.nAI, v => { prof.nAI = +v; saveProf(); });
+  seg($('segL'), Object.entries(LEVELS), prof.level, v => { prof.level = v; saveProf(); });
+  $('openSound').textContent = 'Звук: ' + (prof.sound ? 'вкл' : 'выкл');
+  $('resumeBox').hidden = !prof.save;
+  $('netName').value = prof.name;
+  $('netBackRow').hidden = !prof.net;
+  if (prof.net) $('netBack').textContent = 'Вернуться в комнату ' + prof.net.code;
+  if (!prof.friends) prof.friends = [{ name: 'Игрок 1', ai: false }, { name: 'Игрок 2', ai: false }, { name: 'Игрок 3', ai: false }];
+  drawFriends();
+}
+function drawFriends() {
+  $('friends').innerHTML = prof.friends.map((f, i) => `
+    <div class="friend">
+      <input type="text" maxlength="16" id="fr${i}" value="${esc(f.name)}" aria-label="Имя игрока ${i + 1}">
+      <div class="seg"><button type="button" data-i="${i}" data-k="ai" aria-pressed="${f.ai}">Компьютер</button></div>
+      <button class="icon" type="button" data-i="${i}" data-k="del" aria-label="Убрать игрока" ${prof.friends.length <= 3 ? 'disabled style="opacity:.3"' : ''}>✕</button>
+    </div>`).join('');
+}
+$('friends').addEventListener('input', e => { const i = +e.target.id.slice(2); if (prof.friends[i]) { prof.friends[i].name = e.target.value; saveProf(); } });
+$('friends').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const i = +b.dataset.i;
+  if (b.dataset.k === 'ai') prof.friends[i].ai = !prof.friends[i].ai;
+  if (b.dataset.k === 'del') prof.friends.splice(i, 1);
+  saveProf(); drawFriends();
+});
+$('addF').onclick = () => { if (prof.friends.length < 8) { prof.friends.push({ name: 'Игрок ' + (prof.friends.length + 1), ai: false }); saveProf(); drawFriends(); } };
+$('myName').oninput = e => { prof.name = e.target.value; saveProf(); $('netName').value = prof.name; };
+$('openSound').onclick = () => { prof.sound = !prof.sound; saveProf(); drawMenu(); beep('tap'); };
+$('openRules').onclick = $('openRules2').onclick = showRules;
+$('openStats').onclick = showStats;
+$('resume').onclick = () => resume();
+$('playAI').onclick = () => {
+  const me = (prof.name || '').trim() || 'Игрок';
+  const names = shuffleCopy(BOT_NAMES).slice(0, prof.nAI);
+  const players = [{ name: me, kind: 'human', coins: prof.coins }].concat(names.map(n => ({ name: n, kind: 'ai', level: prof.level })));
+  start('ai', players);
+};
+$('playFr').onclick = () => {
+  const list = prof.friends.map((f, i) => ({ name: (f.name || '').trim() || 'Игрок ' + (i + 1), kind: f.ai ? 'ai' : 'human', level: prof.level, coins: f.ai ? 0 : 100 }));
+  if (!list.some(p => p.kind === 'human')) { toast('Нужен хотя бы один живой игрок', 2500); return; }
+  start('friends', list);
+};
+function shuffleCopy(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ================= ПАРТИЯ ================= */
+function start(mode, players) {
+  players.forEach((p, i) => p.color = i);
+  ui.mode = mode; ui.g = new Game({ players }); ui.lastSeq = 0; ui.target = null; ui.suits = []; ui.earned = 0; ui.hold = false;
+  ui.cover = false; ui.viewer = mode === 'friends' && humans().length > 1 ? -1 : humans()[0].id;
+  showGame(); after(true);
+}
+function resume() {
+  const sv = prof.save; if (!sv) return;
+  try {
+    ui.mode = sv.mode; ui.g = Game.fromJSON(sv.game); ui.viewer = sv.viewer; ui.earned = sv.earned || 0;
+    ui.lastSeq = ui.g.s.seq; ui.target = null; ui.suits = []; ui.hold = false;
+    ui.cover = false; if (ui.mode === 'friends' && humans().length > 1) ui.viewer = -1;
+    showGame(); after(true);
+  } catch (e) { prof.save = null; saveProf(); drawMenu(); }
+}
+function showGame() { $('menu').classList.add('hide'); $('game').classList.remove('hide'); window.scrollTo(0, 0); }
+function toMenu() { clearTimeout(ui.timer); netStop(); ui.g = null; $('lobby').classList.add('hide'); $('game').classList.add('hide'); $('menu').classList.remove('hide'); hideToast(); $('cover').classList.add('hide'); drawMenu(); }
+$('toMenu').onclick = toMenu;
+
+const humans = () => g().s.players.filter(p => p.kind === 'human');
+const me = () => g().p(ui.viewer);
+const myTurn = () => !g().over && g().s.cur === ui.viewer && !ui.cover;
+
+/* после любого действия: события, монеты, сохранение, перерисовка, ход компьютера */
+function after(first) {
+  const G = g();
+  const evs = G.s.events.filter(e => e.id > ui.lastSeq);
+  ui.lastSeq = G.s.seq;
+  let offerRetry = false;
+  for (const e of evs) {
+    if (first) continue;
+    if (e.type === 'take') { beep('take'); fly(e); }
+    if (e.type === 'chest') {
+      beep('chest');
+      const p = G.p(e.pid);
+      if (ui.mode === 'ai' && p.kind === 'human') { p.coins += REWARD.chest; ui.earned += REWARD.chest; }
+    }
+    if (e.type === 'miss') { if (G.p(e.pid).kind === 'human') beep('miss'); if (e.pid === ui.viewer && G.p(e.pid).kind === 'human') offerRetry = true; }
+    if (e.type === 'shield') beep('shop');
+  }
+  if (ui.mode === 'ai') { prof.coins = G.p(ui.viewer).coins; }
+  // смена живого игрока в режиме «с друзьями»
+  if (ui.mode === 'friends' && !G.over) {
+    const cur = G.cur;
+    if (cur.kind === 'human' && cur.id !== ui.viewer && humans().length > 1) ui.cover = true;
+    if (cur.kind === 'human' && humans().length === 1) ui.viewer = cur.id;
+  }
+  if (ui.mode !== 'online') { if (G.over) { prof.save = null; } else { prof.save = { mode: ui.mode, game: G.toJSON(), viewer: ui.viewer, earned: ui.earned }; } }
+  saveProf();
+  render();
+  if (G.over) { clearTimeout(ui.timer); setTimeout(showEnd, first ? 0 : 900); return; }
+  if (offerRetry && !first && G.serviceState(ui.viewer, 'retry').ok) {
+    ui.hold = true;
+    toast(`Мимо! Повторить ход за ${SERVICES.retry.price}?`, 5000, [['Повторить', () => buy('retry')], ['Дальше', null]], () => { ui.hold = false; schedule(); });
+    return;
+  }
+  schedule();
+}
+
+function schedule() {
+  clearTimeout(ui.timer);
+  const G = g(); if (!G || G.over || ui.hold || ui.cover) return;
+  if (ui.mode === 'online') { netSchedule(); return; }
+  if (G.cur.kind !== 'ai') return;
+  const step = G.s.turn.step;
+  ui.timer = setTimeout(aiStep, step === 'rank' ? 1100 : 750);
+}
+function aiStep() {
+  const G = g(); if (!G || G.over || ui.hold || ui.cover) return;
+  const pid = G.s.cur; if (G.p(pid).kind !== 'ai') return;
+  const st = G.s.turn;
+  if (st.step === 'rank' || !G.s.aiPlan) {
+    const m = AI.choose(G, pid);
+    if (!m) { G.passTurn(); after(); return; }
+    G.s.aiPlan = m;
+    G.askRank(pid, m.target, m.rank);
+  } else if (st.step === 'count') G.askCount(pid, G.s.aiPlan.suits.length);
+  else G.askSuits(pid, G.s.aiPlan.suits);
+  after();
+}
+
+/* ---------- полёт карт ---------- */
+function fly(e) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = seatEl(e.target), to = seatEl(e.pid);
+  if (!from || !to) return;
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  e.cards.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'fly'; d.innerHTML = cardHTML(c);
+    d.style.left = (a.left + a.width / 2 - 25 + i * 10) + 'px'; d.style.top = (a.top + 10) + 'px';
+    document.body.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      d.style.transform = `translate(${b.left - a.left + i * 6}px,${b.top - a.top}px) rotate(${(i - 1) * 8}deg)`;
+      setTimeout(() => { d.style.opacity = '0'; }, 550);
+      setTimeout(() => d.remove(), 1300);
+    }));
+  });
+}
+function seatEl(pid) { return pid === ui.viewer ? $('hand') : document.querySelector(`.seat[data-id="${pid}"]`); }
+
+/* ================= ОТРИСОВКА ================= */
+function render() {
+  const G = g(); if (!G) return;
+  const s = G.s;
+  if (ui.cover) return drawCover();
+  $('cover').classList.add('hide');
+  $('turnNo').textContent = 'Ход ' + s.turnNo;
+  const viewer = ui.viewer >= 0 ? me() : null;
+  $('gCoins').textContent = viewer ? viewer.coins : 0;
+  drawSeats(); drawFeed(); drawAct(); drawHand();
+}
+
+function notesFor(p) {
+  const s = g().s, out = [];
+  const known = Object.keys(s.known).filter(c => s.known[c] === p.id);
+  sortHand(known).forEach(c => out.push(`<span>${short(crank(c))}${SUIT_SYM[csuit(c)]}</span>`));
+  const f = s.facts[p.id] || {};
+  const no = RANKS.filter(r => f[r] && f[r].none && !known.some(c => crank(c) === r));
+  if (no.length) out.push(`<span class="no">нет: ${no.map(short).join(' ')}</span>`);
+  for (const r of RANKS) if (f[r] && f[r].exact != null && f[r].exact > 0) out.push(`<span>${short(r)}: ${f[r].exact + known.filter(c => crank(c) === r).length} шт.</span>`);
+  return out.join('');
+}
+
+function drawSeats() {
+  const G = g(), s = G.s, n = s.players.length;
+  const base = ui.viewer >= 0 ? ui.viewer : 0;
+  const order = [];
+  for (let k = ui.viewer >= 0 ? 1 : 0; k < n; k++) order.push(s.players[(base + k) % n]);
+  const picking = myTurn() && s.turn.step === 'rank';
+  $('seats').innerHTML = order.map(p => {
+    const cls = ['seat', s.cur === p.id ? 'turn' : '', !p.hand.length ? 'out' : '', picking && p.hand.length ? 'pick' : '', ui.target === p.id && picking ? 'sel' : ''].join(' ');
+    const tag = picking && p.hand.length ? 'button' : 'div';
+    const notes = notesFor(p);
+    return `<${tag} class="${cls}" data-id="${p.id}" ${tag === 'button' ? `type="button" aria-pressed="${ui.target === p.id}"` : ''}>
+      ${p.shield ? '<span class="badge">щит</span>' : ''}
+      <span class="ava" style="background:${COLORS[p.color % 8]}">${initials(p.name)}</span>
+      <span class="nm ${s.cur === p.id && p.kind === 'ai' ? 'think' : ''}">${esc(p.name)}${p.kind === 'ai' && ui.mode !== 'ai' ? ' <small class="muted">(комп.)</small>' : ''}</span>
+      <span class="st"><span><span class="mini"></span> <b>${p.hand.length}</b></span><span>${chestIco} <b>${p.chests.length}</b></span></span>
+      ${notes ? `<span class="notes">${notes}</span>` : ''}
+    </${tag}>`;
+  }).join('');
+}
+$('seats').addEventListener('click', e => {
+  const b = e.target.closest('button.seat'); if (!b) return;
+  ui.target = +b.dataset.id; beep('tap'); render();
+});
+
+function drawFeed() {
+  const evs = g().s.events.filter(e => e.type !== 'turn' && e.type !== 'start').slice(-4);
+  const last = g().s.events[g().s.events.length - 1];
+  const list = evs.map(e => `<p class="${e.type}">${esc(e.text)}</p>`);
+  if (!list.length && last) list.push(`<p>${esc(last.text)}</p>`);
+  $('feed').innerHTML = list.join('');
+}
+
+function drawAct() {
+  const G = g(), s = G.s, el = $('act');
+  if (G.over) { el.innerHTML = `<div class="box wait">Партия окончена.</div>`; return; }
+  if (!myTurn()) {
+    const cur = G.cur, t = s.turn;
+    let txt = `Ходит <b>${esc(cur.name)}</b>`;
+    if (t.target != null) txt += ` → спрашивает ${t.target === ui.viewer ? '<b>тебя</b>' : '<b>' + esc(G.p(t.target).name) + '</b>'}: ${esc(rname(t.rank))}${t.count ? ', ' + t.count + ' шт.' : ''}`;
+    const canBot = ui.mode === 'online' && net.view && net.view.host && cur.kind === 'human' && cur.id !== ui.viewer;
+    el.innerHTML = `<div class="box wait"><span class="think"></span><span>${txt}</span>${canBot ? `<button class="btn alt small" data-k="botify" style="margin-left:auto">Пусть ходит компьютер</button>` : ''}</div>`;
+    return;
+  }
+  const t = s.turn, p = me();
+  const tgt = t.target != null ? t.target : ui.target;
+  const tName = tgt != null ? G.p(tgt).name : null;
+  const crumbs = [tName && `→ ${esc(tName)}`, t.rank && esc(rname(t.rank)), t.count && t.count + ' шт.'].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  let body = '';
+  if (t.step === 'rank' && (ui.target == null || !G.p(ui.target).hand.length || ui.target === ui.viewer)) {
+    ui.target = null;
+    const ts = G.targets(ui.viewer);
+    if (ts.length === 1) ui.target = ts[0].id;
+  }
+  if (t.step === 'rank' && ui.target == null) {
+    body = `<h3>Твой ход: у кого спросить?</h3><div class="tg">${G.targets(ui.viewer).map(q => `<button type="button" data-t="${q.id}">${esc(q.name)} · ${q.hand.length}</button>`).join('')}</div>`;
+  } else if (t.step === 'rank') {
+    const cnt = {}; p.hand.forEach(c => cnt[crank(c)] = (cnt[crank(c)] || 0) + 1);
+    body = `<h3>Какое достоинство спросить? Соперник: ${esc(G.p(ui.target).name)}</h3>
+      <div class="ranks">${RANKS.map(r => `<button type="button" data-r="${r}" class="${cnt[r] ? 'have' : ''}" aria-label="${esc(rname(r))}${cnt[r] ? ', у тебя ' + cnt[r] : ''}">${short(r)}<i data-d="${'•'.repeat(cnt[r] || 0)}"></i></button>`).join('')}</div>
+      <p class="muted" style="margin:8px 0 0;font-size:14px">Золотая рамка — это достоинство есть у тебя. Можно нажать на карты в руке. Соперника можно сменить сверху.</p>`;
+  } else if (t.step === 'count') {
+    body = `<h3>Сколько у соперника «${esc(rname(t.rank))}»?</h3><div class="cnts">${[1, 2, 3].map(c => `<button type="button" data-c="${c}">${c}</button>`).join('')}</div>`;
+  } else {
+    const mine = p.hand.filter(c => crank(c) === t.rank).map(csuit);
+    body = `<h3>Какие масти? Выбери ${t.count}</h3>
+      <div class="suits">${SUITS.map(x => `<button type="button" data-s="${x}" class="${RED[x] ? 'r' : ''}" aria-pressed="${ui.suits.includes(x)}" ${mine.includes(x) ? 'disabled style="opacity:.3" title="Эта карта у тебя"' : ''}>${SUIT_SYM[x]}</button>`).join('')}</div>
+      <div class="actrow"><button class="btn" id="askGo" ${ui.suits.length === t.count ? '' : 'disabled'}>Спросить</button></div>`;
+  }
+  el.innerHTML = `<div class="box">${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${body}</div>`;
+}
+
+$('act').addEventListener('click', e => {
+  const G = g(); if (!G) return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.k === 'botify' && ui.mode === 'online') { call('botify', { seat: G.s.cur }); return; }
+  if (!myTurn()) return;
+  const pid = ui.viewer;
+  if (b.dataset.t) { ui.target = +b.dataset.t; beep('tap'); render(); return; }
+  if (b.dataset.k === 'botify') { call('botify', { seat: G.s.cur }); return; }
+  if (b.dataset.r) { ui.suits = []; beep('tap'); act('askRank', { target: ui.target, rank: b.dataset.r }); return; }
+  if (b.dataset.c) { ui.suits = []; beep('tap'); act('askCount', { count: +b.dataset.c }); return; }
+  if (b.dataset.s) {
+    const x = b.dataset.s, n = G.s.turn.count;
+    if (ui.suits.includes(x)) ui.suits = ui.suits.filter(y => y !== x);
+    else { ui.suits.push(x); if (ui.suits.length > n) ui.suits.shift(); }
+    beep('tap'); render(); return;
+  }
+  if (b.id === 'askGo') { const sv = ui.suits.slice(); ui.suits = []; act('askSuits', { suits: sv }); }
+});
+
+function drawHand() {
+  const G = g();
+  if (ui.viewer < 0) { $('hand').innerHTML = ''; return; }
+  const p = me();
+  $('meName').textContent = p.name + (ui.mode === 'friends' ? '' : '');
+  $('meCount').innerHTML = `<span class="mini"></span> ${p.hand.length}`;
+  $('meChests').innerHTML = p.chests.map(r => `<span>${chestIco}${short(r)}</span>`).join('') || '<span class="muted" style="border:0;background:none;color:var(--mute);font-weight:400">сундучков пока нет</span>';
+  const groups = {};
+  sortHand(p.hand).forEach(c => (groups[crank(c)] = groups[crank(c)] || []).push(c));
+  const picking = myTurn() && G.s.turn.step === 'rank' && ui.target != null;
+  $('hand').innerHTML = Object.keys(groups).map(r => {
+    const tag = picking ? 'button' : 'div';
+    return `<${tag} class="grp ${G.s.turn.rank === r && myTurn() ? 'on' : ''}" data-r="${r}" ${tag === 'button' ? `type="button" aria-label="Спросить ${esc(rname(r))}"` : ''}>${groups[r].map(c => cardHTML(c)).join('')}</${tag}>`;
+  }).join('') || '<p class="muted">Карты закончились — жди конца партии.</p>';
+}
+$('hand').addEventListener('click', e => {
+  const b = e.target.closest('button.grp'); const G = g(); if (!b || !G || !myTurn()) return;
+  if (G.s.turn.step === 'rank' && ui.target != null) { ui.suits = []; beep('tap'); act('askRank', { target: ui.target, rank: b.dataset.r }); }
+});
+
+/* ---------- передача телефона ---------- */
+function drawCover() {
+  const G = g(), cur = G.cur;
+  $('cover').classList.remove('hide');
+  $('cover').innerHTML = `<div><svg width="120" height="106" aria-hidden="true"><use href="#chest"/></svg>
+    <h2>Передай телефон: ${esc(cur.name)}</h2><p class="muted">Карты закрыты, чтобы никто не подсмотрел.</p>
+    <button class="btn" id="reveal">Я ${esc(cur.name)} — показать карты</button></div>`;
+  $('reveal').onclick = () => { ui.cover = false; ui.viewer = G.cur.id; ui.target = null; ui.suits = []; $('cover').classList.add('hide'); after(); };
+}
+
+/* ================= МАГАЗИН ================= */
+function sheet(html) { $('sheet').innerHTML = `<button class="icon x" id="shX" aria-label="Закрыть">✕</button>` + html; $('overlay').classList.remove('hide'); $('shX').onclick = closeSheet; }
+function closeSheet() { $('overlay').classList.add('hide'); }
+$('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+$('openShop').onclick = () => {
+  const G = g(); if (!G || ui.viewer < 0) return;
+  const p = me();
+  const rows = Object.entries(SERVICES).map(([k, sv]) => {
+    const st = G.serviceState(ui.viewer, k);
+    return `<button class="svc" type="button" data-k="${k}" ${st.ok ? '' : 'disabled'}><b>${esc(sv.title)}</b><span class="pr"><span class="coin"></span>${sv.price}</span><small>${esc(sv.desc)}</small>${st.ok ? '' : `<em>${esc(st.why)}</em>`}</button>`;
+  }).join('');
+  sheet(`<h2>Магазин</h2><p class="muted" style="margin:0">У тебя <b style="color:var(--gold)">${p.coins}</b> монет. ${ui.mode === 'ai' ? `Монеты дают за игру: +${REWARD.chest} за сундучок, +${REWARD.win} за победу.` : 'В игре с друзьями у каждого 100 монет на партию.'} Все видят, что ты купил, но результат видишь только ты.</p>${rows}`);
+  $('sheet').onclick = e => { const b = e.target.closest('.svc'); if (b && !b.disabled) pickService(b.dataset.k); };
+};
+
+function pickService(k) {
+  const G = g(), sv = SERVICES[k];
+  $('sheet').onclick = null;
+  if (!sv.need) return buy(k);
+  const ts = G.targets(ui.viewer);
+  sheet(`<h2>${esc(sv.title)}</h2><p class="muted">${esc(sv.desc)}</p><h3 style="font-size:16px;margin:12px 0 8px">У кого?</h3><div class="tg" id="svT">${ts.map(q => `<button type="button" data-t="${q.id}" class="btn alt small">${esc(q.name)}</button>`).join('')}</div>
+    ${sv.need.includes('rank') ? `<h3 style="font-size:16px;margin:14px 0 8px">Какое достоинство?</h3><div class="ranks" id="svR">${RANKS.map(r => `<button type="button" data-r="${r}">${short(r)}</button>`).join('')}</div>` : ''}
+    <div class="actrow"><button class="btn" id="svGo" disabled>Купить за ${sv.price}</button></div>`);
+  let tgt = null, rk = null;
+  const upd = () => {
+    document.querySelectorAll('#svT button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.t === tgt)));
+    document.querySelectorAll('#svT button').forEach(b => b.style.background = +b.dataset.t === tgt ? 'var(--gold)' : '');
+    document.querySelectorAll('#svT button').forEach(b => b.style.color = +b.dataset.t === tgt ? '#2a0c18' : '');
+    document.querySelectorAll('#svR button').forEach(b => b.style.boxShadow = b.dataset.r === rk ? 'inset 0 0 0 3px var(--gold)' : '');
+    $('svGo').disabled = tgt == null || (sv.need.includes('rank') && !rk);
+  };
+  $('sheet').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t) { tgt = +b.dataset.t; upd(); }
+    if (b.dataset.r) { rk = b.dataset.r; upd(); }
+    if (b.id === 'svGo') buy(k, { target: tgt, rank: rk });
+  };
+}
+
+async function buy(k, arg) {
+  const G = g(); if (!G) return;
+  const res = await act('service', Object.assign({ key: k }, arg || {}));
+  hideToast(); ui.hold = false;
+  if (!res.ok) { sheet(`<h2>Не получилось</h2><p>${esc(res.error)}</p>`); return; }
+  beep('shop');
+  if (res.priv) {
+    sheet(`<h2>${esc(SERVICES[k].title)}</h2><p style="font-size:18px">${esc(res.priv.text)}</p>${res.priv.cards ? `<div class="cards">${res.priv.cards.map(c => cardHTML(c, 'big')).join('')}</div>` : ''}<p class="muted">Это видишь только ты.</p><div class="actrow"><button class="btn" id="okP">Понятно</button></div>`);
+    $('okP').onclick = closeSheet;
+    if (res.priv.move && myTurn()) { ui.target = res.priv.move.target; render(); }
+  } else closeSheet();
+}
+
+/* ---------- всплывашка ---------- */
+let toastT = null;
+function toast(text, ms, actions, onDone) {
+  const el = $('toast');
+  clearTimeout(toastT);
+  el.innerHTML = `<span>${esc(text)}</span>` + (actions || []).map((a, i) => `<button class="btn small ${i ? 'alt' : ''}" data-i="${i}">${esc(a[0])}</button>`).join('');
+  el.classList.remove('hide');
+  const done = () => { hideToast(); onDone && onDone(); };
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const a = actions[+b.dataset.i]; clearTimeout(toastT); hideToast(); if (a[1]) a[1](); else onDone && onDone(); };
+  toastT = setTimeout(done, ms);
+}
+function hideToast() { clearTimeout(toastT); $('toast').classList.add('hide'); }
+
+/* ================= КОНЕЦ ПАРТИИ ================= */
+function showEnd() {
+  const G = g(); if (!G || !G.over) return;
+  const doneKey = ui.mode === 'online' ? 'round' + (net.view && net.view.round) : G;
+  if (ui.done === doneKey) return; ui.done = doneKey;
+  const ranking = G.result(), wins = G.s.winners;
+  let extra = '';
+  if (ui.mode === 'ai') {
+    const p = G.p(ui.viewer), won = wins.includes(p.id);
+    const add = REWARD.play + (won ? REWARD.win : 0);
+    p.coins += add; ui.earned += add; prof.coins = p.coins;
+    const st = prof.stats, lv = (st.lv[prof.level] = st.lv[prof.level] || { g: 0, w: 0 });
+    st.games++; lv.g++; st.chests += p.chests.length; st.best = Math.max(st.best, p.chests.length);
+    if (won) { st.wins++; lv.w++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); beep('win'); } else st.streak = 0;
+    saveProf();
+    extra = `<p style="font-size:18px">${won ? (wins.length > 1 ? 'Ничья — ты среди лидеров!' : 'Победа!') : 'В этот раз не вышло.'} Монет за партию: <b style="color:var(--gold)">+${ui.earned}</b></p>`;
+  } else beep('win');
+  const isNet = ui.mode === 'online', host = isNet && net.view && net.view.host;
+  sheet(`<h2>Партия окончена</h2>${extra}
+    ${ranking.map(p => `<div class="res ${wins.includes(p.id) ? 'win' : ''}"><b>${1 + ranking.filter(q => q.chests.length > p.chests.length).length}</b><span>${esc(p.name)}<br><small class="muted">${p.chests.map(short).join(' ') || '—'}</small></span><span>${chestIco} <b>${p.chests.length}</b></span></div>`).join('')}
+    <div class="actrow"><button class="btn" id="again" ${isNet && !host ? 'disabled' : ''}>${isNet && !host ? 'Новую партию начнёт создатель комнаты' : 'Ещё партия'}</button><button class="btn alt" id="endMenu">В меню</button></div>`);
+  $('again').onclick = () => {
+    if (isNet) { call('again'); return; }
+    closeSheet();
+    const players = G.s.players.map(p => ({ name: p.name, kind: p.kind, level: p.level, coins: p.kind === 'human' ? (ui.mode === 'ai' ? prof.coins : 100) : 0 }));
+    start(ui.mode, shuffleCopy(players));
+  };
+  $('endMenu').onclick = () => { closeSheet(); toMenu(); };
+}
+
+/* ================= ПРАВИЛА И СТАТИСТИКА ================= */
+function showRules() {
+  sheet(`<h2>Правила</h2><div class="rules">
+    <p>Играют от 3 до 8 человек. Вся колода (52 карты, от двойки до туза) раздаётся поровну.</p>
+    <ol>
+      <li>В свой ход выбери соперника и спроси достоинство, например «Дама».</li>
+      <li>Если у него нет ни одной дамы — промах, ход переходит дальше.</li>
+      <li>Если есть — угадай, сколько их у него (1, 2 или 3). Не угадал — промах.</li>
+      <li>Угадал количество — назови масти. Все масти совпали — забираешь карты и ходишь снова. Хоть одна не та — промах.</li>
+      <li>Четыре карты одного достоинства сразу уходят в твой сундучок.</li>
+      <li>Когда карты закончились у всех, побеждает тот, у кого больше сундучков.</li>
+    </ol>
+    <p><b>Блокнот на столе.</b> Под каждым соперником видно то, что знают все: какие карты он забрал, каких достоинств у него точно нет и сколько штук он держит. Компьютер играет по тем же сведениям и в чужие карты не подглядывает.</p>
+    <p><b>Магазин.</b> За монеты можно подсмотреть карту, проверить достоинство, получить подсказку, поменяться картой вслепую, повторить ход после промаха. Щит и бонус-ход — по разу за партию. Остальное — одна покупка за ход.</p>
+  </div>`);
+}
+function showStats() {
+  const st = prof.stats, pct = st.games ? Math.round(st.wins / st.games * 100) : 0;
+  sheet(`<h2>Статистика</h2><p class="muted" style="margin:0">Игры против компьютера в этом браузере.</p>
+    <div class="stat"><div><b>${st.games}</b>партий</div><div><b>${pct}%</b>побед</div><div><b>${st.bestStreak}</b>побед подряд</div></div>
+    <div class="stat"><div><b>${st.wins}</b>побед</div><div><b>${st.chests}</b>сундучков</div><div><b>${st.best}</b>рекорд за партию</div></div>
+    <h3 style="font-size:16px;margin:14px 0 6px">Победы по уровням</h3>
+    ${Object.entries(LEVELS).map(([k, t]) => { const l = st.lv[k] || { g: 0, w: 0 }, w = l.g ? Math.round(l.w / l.g * 100) : 0; return `<div class="bar"><b>${t}</b><span><i style="width:${w}%"></i></span><small>${l.w} из ${l.g}</small></div>`; }).join('')}`);
+}
+
+/* ================= ХОДЫ: локально или через сервер ================= */
+async function act(kind, arg) {
+  arg = arg || {};
+  if (ui.mode === 'online') {
+    if (net.busy) return { ok: false };
+    net.busy = true;
+    try {
+      const r = await call(kind, arg);
+      if (!r.ok && r.error) toast(r.error, 2500);
+      return r;
+    } finally { net.busy = false; }
+  }
+  const G = g(), pid = ui.viewer;
+  let r;
+  if (kind === 'askRank') r = G.askRank(pid, arg.target, arg.rank);
+  if (kind === 'askCount') r = G.askCount(pid, arg.count);
+  if (kind === 'askSuits') r = G.askSuits(pid, arg.suits);
+  if (kind === 'service') r = G.useService(pid, arg.key, arg);
+  after();
+  return r;
+}
+
+/* ================= ИГРА ПО СЕТИ ================= */
+const CFG = window.SUNDUCHOK_CFG || null;
+const net = { code: null, v: -1, view: null, ws: null, hb: null, poll: null, tickT: null, busy: false, active: false };
+if (!prof.token || !/^[A-Za-z0-9_-]{16,64}$/.test(prof.token)) {
+  const a = new Uint8Array(18); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256));
+  prof.token = Array.from(a, b => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b & 63]).join('');
+  saveProf();
+}
+function netErr(t) { $('netErr').textContent = t || ''; }
+
+async function call(action, extra) {
+  if (!CFG) return { ok: false, error: 'Игра по сети работает только на сайте игры' };
+  const body = Object.assign({ action, token: prof.token, code: net.code }, extra || {});
+  let r;
+  try {
+    const res = await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + CFG.key }, body: JSON.stringify(body) });
+    r = await res.json();
+  } catch (e) { return { ok: false, error: /github\.io$|^localhost$|^127\./.test(location.hostname) ? 'Нет связи с сервером. Проверь интернет и попробуй ещё раз.' : 'Игра по сети открывается на сайте игры: shamshun2.github.io/sunduchok-online', offline: true }; }
+  if (r && r.view && net.active) applyView(r.view);
+  return r || { ok: false, error: 'Ошибка сервера' };
+}
+
+async function enterRoom(action, extra) {
+  const name = ($('netName').value || '').trim();
+  if (!name) { netErr('Сначала напиши своё имя'); $('netName').focus(); return; }
+  prof.name = name; saveProf();
+  netErr('Подключаюсь…');
+  net.active = true; net.v = -1; net.view = null;
+  if (extra && extra.code) net.code = extra.code;
+  const r = await call(action, Object.assign({ name }, extra || {}));
+  if (!r.ok) { net.active = false; netErr(r.error || 'Не получилось'); if (r.error && /не найдена/.test(r.error)) { prof.net = null; saveProf(); } return; }
+  netErr('');
+  if (action === 'create' || action === 'join') try { history.replaceState(null, '', location.pathname + '?room=' + net.code); } catch (e) {}
+  netStart();
+}
+
+function applyView(v) {
+  if (!v || (v.code === net.code && v.v < net.v)) return;
+  const prevRound = net.view && net.view.round, prevPhase = net.view && net.view.phase;
+  net.code = v.code; net.v = v.v; net.view = v;
+  prof.net = { code: v.code }; saveProf();
+  if (v.me < 0) { netStop(); prof.net = null; saveProf(); toMenu(); netErr('Тебя нет в этой комнате'); return; }
+  if (v.phase === 'lobby') { ui.g = null; ui.mode = 'online'; clearTimeout(net.tickT); showLobby(); return; }
+  const fresh = !ui.g || ui.mode !== 'online' || prevRound !== v.round || prevPhase !== 'game';
+  ui.mode = 'online';
+  ui.g = Game.fromJSON(v.game); ui.viewer = v.me; ui.cover = false;
+  if (fresh) {
+    ui.lastSeq = v.game.seq; ui.target = null; ui.suits = []; ui.done = null; ui.hold = false;
+    closeSheet(); $('lobby').classList.add('hide'); showGame();
+  }
+  after(fresh);
+}
+
+function netSchedule() {
+  clearTimeout(net.tickT);
+  const G = g(); if (!G || G.over || G.cur.kind !== 'ai') return;
+  net.tickT = setTimeout(doTick, 650 + Math.random() * 500);
+}
+async function doTick() {
+  const r = await call('tick', { v: net.v });
+  if (!r.ok && r.wait && net.active) { clearTimeout(net.tickT); net.tickT = setTimeout(doTick, r.wait + 80 + Math.random() * 300); }
+  else if (r.ok && net.active) netSchedule();
+}
+async function refresh() { if (net.active && net.code) await call('state'); }
+
+function netStart() {
+  netStop(true);
+  net.active = true;
+  wsConnect(net.code);
+  net.poll = setInterval(() => { if (!net.ws || net.ws.readyState !== 1 || Date.now() - (net.lastPoll || 0) > 15000) { net.lastPoll = Date.now(); refresh(); } }, 1500);
+}
+function netStop(keep) {
+  clearInterval(net.poll); clearTimeout(net.tickT); clearInterval(net.hb);
+  if (net.ws) { const w = net.ws; net.ws = null; try { w.onclose = null; w.close(); } catch (e) {} }
+  if (!keep) net.active = false;
+}
+function wsConnect(code) {
+  if (!CFG || !CFG.ws || !window.WebSocket) return;
+  let ref = 1, ws;
+  try { ws = new WebSocket(`${CFG.ws}?apikey=${encodeURIComponent(CFG.key)}&vsn=1.0.0`); } catch (e) { return; }
+  net.ws = ws;
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ topic: `realtime:sunduchok-${code}`, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } }, ref: String(ref++) }));
+    clearInterval(net.hb);
+    net.hb = setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref++) })); }, 25000);
+  };
+  ws.onmessage = e => {
+    try {
+      const m = JSON.parse(e.data);
+      if (m.event === 'broadcast' && m.payload && m.payload.event === 'v') {
+        const v = m.payload.payload && m.payload.payload.v;
+        if (!(typeof v === 'number' && v <= net.v)) refresh();
+      }
+    } catch (err) {}
+  };
+  ws.onclose = () => { clearInterval(net.hb); if (net.active && net.code === code && net.ws === ws) setTimeout(() => { if (net.active && net.code === code) wsConnect(code); }, 3000); };
+}
+
+/* ---------- комната (лобби) ---------- */
+function showLobby() {
+  $('menu').classList.add('hide'); $('game').classList.add('hide'); $('lobby').classList.remove('hide');
+  closeSheet(); hideToast();
+  const v = net.view, link = location.origin + location.pathname + '?room=' + v.code;
+  $('lbCode').textContent = v.code;
+  $('lbLink').textContent = link;
+  $('lbCount').textContent = `· ${v.seats.length} из 8`;
+  $('lbSeats').innerHTML = v.seats.map((s, i) => `<div class="res"><span class="ava" style="background:${COLORS[i % 8]};width:28px;height:28px;font-size:13px;grid-row:auto">${initials(s.name)}</span><span>${esc(s.name)}${s.you ? ' <small class="muted">(ты)</small>' : ''}${s.host ? ' <small class="muted">· создатель</small>' : ''}${s.kind === 'ai' ? ' <small class="muted">· компьютер</small>' : ''}</span>${v.host && !s.you ? `<button class="btn alt small" data-del="${i}" aria-label="Убрать ${esc(s.name)}">Убрать</button>` : '<span></span>'}</div>`).join('');
+  $('lbHost').hidden = !v.host;
+  if (v.host) seg($('lbLevel'), Object.entries(LEVELS), v.level, lv => call('level', { level: lv }));
+  $('lbStart').disabled = v.seats.length < 3;
+  $('lbAddBot').disabled = v.seats.length >= 8;
+  $('lbWait').textContent = v.host
+    ? (v.seats.length < 3 ? 'Нужно минимум 3 игрока. Отправь друзьям ссылку или добавь компьютер.' : 'Все на месте? Жми «Начать игру».')
+    : 'Ждём, пока создатель комнаты начнёт игру.';
+}
+$('lbSeats').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (b) call('bot', { add: false, seat: +b.dataset.del }); });
+$('lbAddBot').onclick = () => call('bot', { add: true });
+$('lbStart').onclick = () => call('start');
+$('lbBack').onclick = toMenu;
+$('lbLeave').onclick = async () => { await call('leave'); prof.net = null; saveProf(); toMenu(); try { history.replaceState(null, '', location.pathname); } catch (e) {} };
+$('lbCopy').onclick = async () => {
+  const t = $('lbLink').textContent;
+  try { await navigator.clipboard.writeText(t); $('lbCopy').textContent = 'Скопировано'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('lbLink')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('lbCopy').textContent = 'Выделено — скопируй'; }
+  setTimeout(() => { $('lbCopy').textContent = 'Скопировать ссылку'; }, 2000);
+};
+$('netCreate').onclick = () => enterRoom('create', { level: prof.level });
+$('netJoin').onclick = () => {
+  const c = ($('netCode').value || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{5}$/.test(c)) { netErr('Код — это 5 букв и цифр, например K7MPX'); return; }
+  enterRoom('join', { code: c });
+};
+$('netCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('netJoin').click(); });
+$('netName').oninput = e => { prof.name = e.target.value; saveProf(); $('myName').value = prof.name; };
+$('netBack').onclick = () => { if (prof.net) { $('netCode').value = prof.net.code; enterRoom('join', { code: prof.net.code }); } };
+
+/* ---------- запуск ---------- */
+function boot(data) {
+  drawMenu();
+  const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+  if (/^[A-Z0-9]{5}$/.test(room)) {
+    $('netCode').value = room;
+    if ((prof.name || '').trim()) { enterRoom('join', { code: room }); return; }
+    $('onlineBox').scrollIntoView(); $('netName').focus(); netErr('Напиши своё имя и нажми «Войти»');
+    return;
+  }
+  if (data && data.screen === 'game' && prof.save) resume();
+}
+window.claude?.hot?.snapshot?.(() => ({ screen: ui.g && !ui.g.over ? 'game' : 'menu' }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
