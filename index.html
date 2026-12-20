@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#3a1224;--bg2:#4b1a31;--bg3:#5e2440;--line:#7a3656;--ink:#fbefe3;--mute:#e0bfc9;--gold:#f2b544;--gold2:#ffd27a;--red:#d7263d;--card:#fffaf2;--cink:#1b1b22;--cred:#c8102e;--ok:#7fd18b;--btnInk:#2a0c18;--btnShadow:#b07a1c;--back:repeating-linear-gradient(45deg,#a3203f 0 3px,#c8384f 3px 6px);--bad:#ff8a8a;--cw:46px}
+:root{color-scheme:dark;--bg:#3a1224;--bg2:#4b1a31;--bg3:#5e2440;--line:#7a3656;--ink:#fbefe3;--mute:#e0bfc9;--gold:#f2b544;--gold2:#ffd27a;--red:#d7263d;--card:#fffaf2;--cink:#1b1b22;--cred:#c8102e;--ok:#7fd18b;--oyu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 40 V26 M22 26 C22 14 8 16 8 8 C8 2 16 2 16 8 C16 12 12 12 12 10 M22 26 C22 14 36 16 36 8 C36 2 28 2 28 8 C28 12 32 12 32 10' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");--btnInk:#2a0c18;--btnShadow:#b07a1c;--back:repeating-linear-gradient(45deg,#a3203f 0 3px,#c8384f 3px 6px);--bad:#ff8a8a;--cw:54px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -19,10 +19,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;line-height:1.05;margin:0}
 .wrap{max-width:980px;margin:0 auto;padding:12px 16px 24px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;background:var(--gold);color:var(--btnInk);font-weight:700;font-size:17px;box-shadow:0 3px 0 var(--btnShadow)}
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--btnShadow)}
-.btn.alt{background:var(--bg3);color:var(--ink);box-shadow:0 3px 0 var(--btnInk)}
-.btn.small{min-height:40px;padding:6px 14px;font-size:15px}
+.btn{--cut:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 26px;border-radius:0;background:linear-gradient(var(--gold2),var(--gold) 60%);color:var(--btnInk);font-family:Unbounded,Rubik,sans-serif;font-weight:700;font-size:15px;letter-spacing:.2px;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% 50%,calc(100% - var(--cut)) 100%,var(--cut) 100%,0 50%);transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.96)}
+.btn.alt{background:linear-gradient(var(--line),var(--bg3));color:var(--gold2)}
+.btn.small{--cut:10px;min-height:40px;padding:6px 18px;font-size:13px}
 .btn[disabled]{opacity:.45;cursor:default}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--bg2);font-weight:500;white-space:nowrap}
 .coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe7a3,#e2a230 60%,#a8701a);display:inline-block;flex:none}
@@ -35,13 +36,13 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 #menu h1{font-size:clamp(40px,8vw,64px);color:var(--gold)}
 #menu .lead{font-size:18px;max-width:34ch;margin:14px 0 0}
 #menu .art{width:100%;max-width:420px;justify-self:center}
-.panel{background:var(--bg2);border-radius:20px;padding:18px;margin-top:16px}
+.panel{background:var(--bg2);border-radius:20px;padding:18px;margin-top:16px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row+.row{margin-top:14px}
 .lbl{font-weight:500;width:110px;flex:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:44px;min-width:44px;padding:6px 14px;border-radius:12px;background:var(--bg3);font-weight:500}
-.seg button[aria-pressed=true]{background:var(--gold);color:var(--btnInk)}
+.seg button{min-height:44px;min-width:44px;padding:6px 14px;border-radius:99px;background:var(--bg3);font-weight:500;border:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--btnInk);border-color:var(--gold2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .friend{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:8px}
 @media(max-width:640px){#menu .hero{grid-template-columns:1fr}#menu .art{max-width:300px;grid-row:1}.lbl{width:100%}}
@@ -53,8 +54,8 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bg3);flex:none}
 .icon svg{width:22px;height:22px}
 #seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px 16px 0;max-width:980px;margin:0 auto;width:100%}
-.seat{position:relative;background:var(--bg2);border:2px solid transparent;border-radius:16px;padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;text-align:left;transition:border-color .2s,transform .2s}
-.seat.turn{border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,181,68,.18)}
+.seat{position:relative;background:var(--bg2);border:2px solid var(--line);border-radius:4px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;text-align:left;transition:border-color .2s,transform .2s}
+.seat.turn{border-color:var(--gold);background:linear-gradient(color-mix(in srgb,var(--gold) 16%,var(--bg2)),var(--bg2))}
 .seat.pick{cursor:pointer;background:var(--bg3)}
 .seat.pick:hover{transform:translateY(-2px)}
 .seat.sel{border-color:var(--ok);background:#2f5a3c}
@@ -68,7 +69,7 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .notes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;font-size:13px}
 .notes span{background:#0003;border-radius:6px;padding:1px 6px}
 .notes .no{color:var(--bad)}
-.badge{position:absolute;top:-8px;right:8px;font-size:12px;background:var(--gold);color:var(--btnInk);border-radius:8px;padding:1px 7px;font-weight:700}
+.badge{position:absolute;top:4px;right:12px;font-size:12px;background:var(--gold);color:var(--btnInk);border-radius:8px;padding:1px 7px;font-weight:700}
 .think::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.2}}
 
@@ -78,21 +79,23 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 #feed p.take{border-left:4px solid var(--ok)}#feed p.miss{border-left:4px solid var(--bad)}#feed p.chest{border-left:4px solid var(--gold)}#feed p.service{border-left:4px solid #b88cff}#feed p.shield{border-left:4px solid #8cc8ff}
 
 #act{max-width:980px;width:100%;margin:12px auto 0;padding:0 16px}
-.box{background:var(--bg2);border-radius:18px;padding:14px}
+.box{background:var(--bg2);border-radius:18px;padding:14px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent)}
 .box h3{font-size:17px;margin-bottom:10px}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:14px}
 .crumbs span{background:var(--bg3);padding:3px 10px;border-radius:99px}
 .ranks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.ranks button,.cnts button,.suits button,.tg button{min-height:48px;border-radius:12px;background:var(--card);color:var(--cink);font-weight:700;font-size:18px;position:relative}
+.ranks button,.cnts button,.suits button,.tg button{min-height:46px;border-radius:50%;background:radial-gradient(var(--card) 62%,#f2d9a6);border:2px solid #c9902e;color:var(--cink);font-family:Unbounded,Rubik,sans-serif;font-weight:800;font-size:16px;position:relative}
+.ranks button{aspect-ratio:1;justify-self:center;width:100%;max-width:52px;padding:0}
 .ranks button i{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:2px}
 .ranks button i::before{content:attr(data-d);font-style:normal;font-size:10px;color:var(--cred);letter-spacing:1px}
-.ranks button.have{box-shadow:inset 0 0 0 3px var(--gold)}
-.cnts,.suits{display:flex;gap:8px}
-.cnts button,.suits button{flex:1;font-size:24px}
+.ranks button.have{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 45%,transparent)}
+.ranks button:active,.cnts button:active,.suits button:active{transform:scale(.93)}
+.cnts,.suits{display:flex;gap:12px;justify-content:center}
+.cnts button,.suits button{width:60px;height:60px;flex:none;font-size:24px}
 .suits button.r{color:var(--cred)}
-.suits button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 0 0 3px var(--btnInk)}
+.suits button[aria-pressed=true]{background:var(--gold);border-color:var(--gold2);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 35%,transparent)}
 .tg{display:flex;flex-wrap:wrap;gap:8px}
-.tg button{padding:6px 14px;font-size:16px;background:var(--bg3);color:var(--ink)}
+.tg button{padding:6px 20px;font-size:14px;border-radius:99px;background:var(--bg3);border-color:var(--line);color:var(--ink)}
 .actrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .wait{display:flex;align-items:center;gap:10px;font-size:17px}
 
@@ -106,11 +109,16 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .grp:hover{transform:translateY(-4px)}
 .grp .card+.card{margin-left:calc(var(--cw)*-0.55)}
 .grp.on .card{box-shadow:0 0 0 3px var(--gold),0 4px 8px #0006}
-.card{width:var(--cw);aspect-ratio:5/7;border-radius:7px;background:var(--card);color:var(--cink);position:relative;box-shadow:0 3px 6px #0006;flex:none;font-family:Rubik,sans-serif;font-weight:700;user-select:none}
-.card.r{color:var(--cred)}
-.card .c1{position:absolute;top:2px;left:4px;font-size:calc(var(--cw)*.3);line-height:1;text-align:center}
+.card{width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw)*.13);background:#fff8ea;color:#1b1620;position:relative;box-shadow:0 3px 8px #0007;flex:none;font-family:Unbounded,Rubik,sans-serif;font-weight:800;user-select:none}
+.card::before{content:'';position:absolute;inset:calc(var(--cw)*.055);border:max(1.5px,calc(var(--cw)*.028)) solid #c9902e;border-radius:calc(var(--cw)*.08);box-shadow:inset 0 0 0 calc(var(--cw)*.025) #fff8ea,inset 0 0 0 calc(var(--cw)*.04) #c9902e66;pointer-events:none}
+.card.r{color:#b3243a}
+.card .c1{position:absolute;top:calc(var(--cw)*.1);left:calc(var(--cw)*.11);font-size:calc(var(--cw)*.24);line-height:1;text-align:center;z-index:1}
+.card .c3{position:absolute;bottom:calc(var(--cw)*.1);right:calc(var(--cw)*.11);transform:rotate(180deg);font-size:calc(var(--cw)*.21);line-height:1;text-align:center}
+.card .c3 small{display:block;font-size:.85em}
 .card .c1 small{display:block;font-size:.85em}
-.card .c2{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.5);padding-top:14%}
+.card .c2{position:absolute;inset:0;display:grid;place-items:center}
+.card .c2 span{width:calc(var(--cw)*.56);height:calc(var(--cw)*.56);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--cw)*.32);background:radial-gradient(#fff8ea 55%,#f2d9a6);border:max(1.5px,calc(var(--cw)*.03)) solid #c9902e}
+.card .c2 svg{width:calc(var(--cw)*.7);height:calc(var(--cw)*.7)}
 .card.big{--cw:72px}
 .fly{position:fixed;z-index:50;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s;pointer-events:none}
 @media(min-width:700px){:root{--cw:58px}}
@@ -162,7 +170,8 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .ava{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px #fff5}
 .seat.turn .ava{animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--gold),0 0 18px var(--gold)}}
-.cback{width:var(--cw);aspect-ratio:5/7;border-radius:7px;background:var(--back);border:3px solid #fffaf2;box-shadow:0 3px 8px #0007}
+.cback{width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw)*.13);background:var(--back);border:3px solid #fff8ea;box-shadow:inset 0 0 0 2px var(--gold),0 3px 8px #0007;position:relative}
+.cback::after{content:'';position:absolute;inset:0;margin:auto;width:55%;height:45%;background:var(--gold);-webkit-mask:var(--oyu) center/contain no-repeat;mask:var(--oyu) center/contain no-repeat}
 #pop{position:fixed;inset:0;z-index:65;display:grid;place-items:center;pointer-events:none}
 #pop .pc{display:grid;justify-items:center;gap:8px;padding:34px 46px;border-radius:50%;background:radial-gradient(closest-side,#000c,#0008 60%,transparent);animation:popin .5s cubic-bezier(.3,1.6,.5,1)}
 #pop svg{width:140px;height:124px;overflow:visible}
@@ -185,6 +194,9 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="chestOpen" viewBox="0 0 36 32"><path d="M3 13h30v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#8a4b22"/><rect x="3" y="12" width="30" height="3" fill="#f2b544"/><rect x="8" y="12" width="3" height="18" fill="#f2b544"/><rect x="25" y="12" width="3" height="18" fill="#f2b544"/><rect x="15" y="14" width="6" height="6" rx="1.5" fill="#ffd27a" stroke="#6b3a17"/><g class="lid"><path d="M3 13c0-6 6-10 15-10s15 4 15 10z" fill="#a85d2b"/><rect x="8" y="4" width="3" height="9" fill="#f2b544"/><rect x="25" y="4" width="3" height="9" fill="#f2b544"/></g></symbol>
+  <symbol id="f-K" viewBox="0 0 50 62"><path d="M8 26 L14 10 L20 22 L25 6 L30 22 L36 10 L42 26 Z" fill="#f2b544" stroke="currentColor" stroke-width="2"/><circle cx="25" cy="38" r="10" fill="#f7dcc4" stroke="currentColor" stroke-width="2"/><path d="M12 62 Q12 48 25 48 Q38 48 38 62" fill="currentColor"/><circle cx="21" cy="37" r="1.5" fill="currentColor"/><circle cx="29" cy="37" r="1.5" fill="currentColor"/><path d="M20 42 Q25 46 30 42" stroke="currentColor" fill="none" stroke-width="1.5"/></symbol>
+  <symbol id="f-Q" viewBox="0 0 50 62"><path d="M12 24 Q25 8 38 24 Z" fill="#f2b544" stroke="currentColor" stroke-width="2"/><circle cx="25" cy="16" r="3" fill="currentColor"/><path d="M12 30 Q10 50 16 56 M38 30 Q40 50 34 56" stroke="currentColor" stroke-width="5" fill="none"/><circle cx="25" cy="36" r="10" fill="#f7dcc4" stroke="currentColor" stroke-width="2"/><path d="M13 62 Q13 48 25 48 Q37 48 37 62" fill="currentColor"/><circle cx="21" cy="35" r="1.5" fill="currentColor"/><circle cx="29" cy="35" r="1.5" fill="currentColor"/><path d="M21 40 Q25 43 29 40" stroke="currentColor" fill="none" stroke-width="1.5"/></symbol>
+  <symbol id="f-J" viewBox="0 0 50 62"><path d="M12 26 Q14 10 30 12 L42 20 L36 24 Z" fill="currentColor"/><path d="M30 12 q10 -6 12 4" stroke="#f2b544" stroke-width="3" fill="none"/><circle cx="25" cy="36" r="10" fill="#f7dcc4" stroke="currentColor" stroke-width="2"/><path d="M12 62 Q12 48 25 48 Q38 48 38 62" fill="currentColor"/><circle cx="21" cy="35" r="1.5" fill="currentColor"/><circle cx="29" cy="35" r="1.5" fill="currentColor"/><path d="M21 40 Q25 43 29 40" stroke="currentColor" fill="none" stroke-width="1.5"/></symbol>
   <symbol id="chest" viewBox="0 0 36 32"><path d="M3 13h30v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#8a4b22"/><path d="M3 13c0-6 6-10 15-10s15 4 15 10z" fill="#a85d2b"/><rect x="3" y="12" width="30" height="3" fill="#f2b544"/><rect x="8" y="4" width="3" height="26" fill="#f2b544"/><rect x="25" y="4" width="3" height="26" fill="#f2b544"/><rect x="15" y="12" width="6" height="8" rx="1.5" fill="#ffd27a" stroke="#6b3a17"/></symbol>
 </svg>
 
@@ -346,7 +358,9 @@ const g = () => ui.g;
 
 function cardHTML(c, cls) {
   const r = crank(c), s = csuit(c);
-  return `<span class="card ${RED[s] ? 'r' : ''} ${cls || ''}" aria-label="${esc(rname(r))} ${SUIT_SYM[s]}"><span class="c1">${short(r)}<small>${SUIT_SYM[s]}</small></span><span class="c2">${SUIT_SYM[s]}</span></span>`;
+  const idx = `${short(r)}<small>${SUIT_SYM[s]}</small>`;
+  const mid = 'JQK'.includes(r) ? `<svg aria-hidden="true"><use href="#f-${r}"/></svg>` : `<span>${SUIT_SYM[s]}</span>`;
+  return `<span class="card ${RED[s] ? 'r' : ''} ${cls || ''}" aria-label="${esc(rname(r))} ${SUIT_SYM[s]}"><span class="c1">${idx}</span><span class="c2">${mid}</span><span class="c3">${idx}</span></span>`;
 }
 const chestIco = '<svg class="chico" aria-hidden="true"><use href="#chest"/></svg>';
 const initials = n => esc(n.trim().slice(0, 1).toUpperCase() || '?');
