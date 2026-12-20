@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#3a1224;--bg2:#4b1a31;--bg3:#5e2440;--line:#7a3656;--ink:#fbefe3;--mute:#e0bfc9;--gold:#f2b544;--gold2:#ffd27a;--red:#d7263d;--card:#fffaf2;--cink:#1b1b22;--cred:#c8102e;--ok:#7fd18b;--bad:#ff8a8a;--cw:46px}
+:root{color-scheme:dark;--bg:#3a1224;--bg2:#4b1a31;--bg3:#5e2440;--line:#7a3656;--ink:#fbefe3;--mute:#e0bfc9;--gold:#f2b544;--gold2:#ffd27a;--red:#d7263d;--card:#fffaf2;--cink:#1b1b22;--cred:#c8102e;--ok:#7fd18b;--btnInk:#2a0c18;--btnShadow:#b07a1c;--back:repeating-linear-gradient(45deg,#a3203f 0 3px,#c8384f 3px 6px);--bad:#ff8a8a;--cw:46px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -19,9 +19,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;line-height:1.05;margin:0}
 .wrap{max-width:980px;margin:0 auto;padding:12px 16px 24px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;background:var(--gold);color:#2a0c18;font-weight:700;font-size:17px;box-shadow:0 3px 0 #b07a1c}
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b07a1c}
-.btn.alt{background:var(--bg3);color:var(--ink);box-shadow:0 3px 0 #2a0c18}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;background:var(--gold);color:var(--btnInk);font-weight:700;font-size:17px;box-shadow:0 3px 0 var(--btnShadow)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--btnShadow)}
+.btn.alt{background:var(--bg3);color:var(--ink);box-shadow:0 3px 0 var(--btnInk)}
 .btn.small{min-height:40px;padding:6px 14px;font-size:15px}
 .btn[disabled]{opacity:.45;cursor:default}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--bg2);font-weight:500;white-space:nowrap}
@@ -41,7 +41,7 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .lbl{font-weight:500;width:110px;flex:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-height:44px;min-width:44px;padding:6px 14px;border-radius:12px;background:var(--bg3);font-weight:500}
-.seg button[aria-pressed=true]{background:var(--gold);color:#2a0c18}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--btnInk)}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .friend{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:8px}
 @media(max-width:640px){#menu .hero{grid-template-columns:1fr}#menu .art{max-width:300px;grid-row:1}.lbl{width:100%}}
@@ -63,12 +63,12 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .seat .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .st{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
 .seat .st b{color:var(--ink)}
-.mini{display:inline-block;width:12px;height:16px;border-radius:3px;background:repeating-linear-gradient(45deg,#a3203f 0 3px,#c8384f 3px 6px);border:1.5px solid #fff3;vertical-align:-3px}
+.mini{display:inline-block;width:12px;height:16px;border-radius:3px;background:var(--back);border:1.5px solid #fff3;vertical-align:-3px}
 .chico{width:18px;height:16px;vertical-align:-3px}
 .notes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;font-size:13px}
 .notes span{background:#0003;border-radius:6px;padding:1px 6px}
 .notes .no{color:var(--bad)}
-.badge{position:absolute;top:-8px;right:8px;font-size:12px;background:var(--gold);color:#2a0c18;border-radius:8px;padding:1px 7px;font-weight:700}
+.badge{position:absolute;top:-8px;right:8px;font-size:12px;background:var(--gold);color:var(--btnInk);border-radius:8px;padding:1px 7px;font-weight:700}
 .think::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.2}}
 
@@ -90,7 +90,7 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .cnts,.suits{display:flex;gap:8px}
 .cnts button,.suits button{flex:1;font-size:24px}
 .suits button.r{color:var(--cred)}
-.suits button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 0 0 3px #2a0c18}
+.suits button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 0 0 3px var(--btnInk)}
 .tg{display:flex;flex-wrap:wrap;gap:8px}
 .tg button{padding:6px 14px;font-size:16px;background:var(--bg3);color:var(--ink)}
 .actrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -143,12 +143,48 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:45;background:var(--bg3);border:2px solid var(--gold);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px);box-shadow:0 8px 24px #0008}
 #cover{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}
 #cover h2{font-size:28px;color:var(--gold);margin:16px 0}
+/* ---------- локации и анимации ---------- */
+#scene{position:fixed;left:0;right:0;bottom:0;height:min(40vh,64vw);z-index:0;pointer-events:none;opacity:.6}
+#scene svg{width:100%;height:100%;display:block}
+#fx,#confetti{position:fixed;inset:0;z-index:0;pointer-events:none}
+#confetti{z-index:70}
+#menu,#game,#lobby{position:relative;z-index:1}
+.panel,.box,.seat,#feed p{backdrop-filter:blur(2px)}
+.locs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.loc{scroll-snap-align:start;border-radius:18px;overflow:hidden;background:var(--bg3);border:3px solid transparent;display:flex;flex-direction:column}
+.loc.on{border-color:var(--gold)}
+.loc svg{width:100%;height:110px;display:block}
+.loc div{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.loc b{font-family:Unbounded,sans-serif;font-size:15px}
+.loc small{color:var(--mute);font-size:14px;line-height:1.35;flex:1}
+.loc .btn{margin-top:4px}
+.fan{display:inline-flex;vertical-align:-3px}.fan .mini+.mini{margin-left:-7px}.fan .mini:nth-child(1){transform:rotate(-12deg)}.fan .mini:nth-child(3){transform:rotate(12deg)}
+.ava{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px #fff5}
+.seat.turn .ava{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--gold),0 0 18px var(--gold)}}
+.cback{width:var(--cw);aspect-ratio:5/7;border-radius:7px;background:var(--back);border:3px solid #fffaf2;box-shadow:0 3px 8px #0007}
+#pop{position:fixed;inset:0;z-index:65;display:grid;place-items:center;pointer-events:none}
+#pop .pc{display:grid;justify-items:center;gap:8px;padding:34px 46px;border-radius:50%;background:radial-gradient(closest-side,#000c,#0008 60%,transparent);animation:popin .5s cubic-bezier(.3,1.6,.5,1)}
+#pop svg{width:140px;height:124px;overflow:visible}
+#pop .lid{transform-origin:6px 13px;animation:lid .5s .25s ease-out forwards}
+#pop .cards4{display:flex;gap:4px;animation:rise .6s .35s ease-out both}
+#pop .cards4 .card{--cw:42px}
+#pop p{margin:0;font-family:Unbounded,sans-serif;font-size:20px;color:var(--gold2);text-shadow:0 2px 8px #000a;text-align:center}
+@keyframes popin{from{transform:scale(.3);opacity:0}}
+@keyframes lid{to{transform:rotate(-28deg) translateY(-4px)}}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+#orn{height:14px;color:var(--gold);opacity:.8;background-repeat:repeat-x;background-size:44px 14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="scene" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="pop" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chestOpen" viewBox="0 0 36 32"><path d="M3 13h30v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#8a4b22"/><rect x="3" y="12" width="30" height="3" fill="#f2b544"/><rect x="8" y="12" width="3" height="18" fill="#f2b544"/><rect x="25" y="12" width="3" height="18" fill="#f2b544"/><rect x="15" y="14" width="6" height="6" rx="1.5" fill="#ffd27a" stroke="#6b3a17"/><g class="lid"><path d="M3 13c0-6 6-10 15-10s15 4 15 10z" fill="#a85d2b"/><rect x="8" y="4" width="3" height="9" fill="#f2b544"/><rect x="25" y="4" width="3" height="9" fill="#f2b544"/></g></symbol>
   <symbol id="chest" viewBox="0 0 36 32"><path d="M3 13h30v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#8a4b22"/><path d="M3 13c0-6 6-10 15-10s15 4 15 10z" fill="#a85d2b"/><rect x="3" y="12" width="30" height="3" fill="#f2b544"/><rect x="8" y="4" width="3" height="26" fill="#f2b544"/><rect x="25" y="4" width="3" height="26" fill="#f2b544"/><rect x="15" y="12" width="6" height="8" rx="1.5" fill="#ffd27a" stroke="#6b3a17"/></symbol>
 </svg>
 
@@ -209,6 +245,12 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
     <div class="row" style="margin-top:12px"><button class="btn alt small" id="addF">Добавить игрока</button><button class="btn" id="playFr">Начать</button></div>
   </section>
 
+  <section class="panel" aria-labelledby="h-loc">
+    <h3 id="h-loc" style="font-size:18px">Локации</h3>
+    <p class="muted" style="margin:6px 0 10px">Где играть: стол, фон, рубашка карт. Новые открываются за монеты из игр против компьютера.</p>
+    <div class="locs" id="locs"></div>
+  </section>
+
   <div class="links">
     <button class="btn alt small" id="openRules">Правила</button>
     <button class="btn alt small" id="openStats">Статистика</button>
@@ -247,6 +289,7 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
     <button class="btn small" id="openShop">Магазин</button>
     <button class="icon" id="openRules2" aria-label="Правила"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17.2v.1"/></svg></button>
   </header>
+  <div id="orn" aria-hidden="true"></div>
   <section id="seats" aria-label="Соперники"></section>
   <section id="feed" aria-live="polite" aria-label="Ход игры"></section>
   <section id="act"></section>
@@ -262,6 +305,7 @@ input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 
 <script src="config.js"></script>
 <script src="engine.js"></script>
+<script src="locs.js"></script>
 <script>
 {
 const S = window.Sunduchok;
@@ -321,6 +365,7 @@ function drawMenu() {
   $('openSound').textContent = 'Звук: ' + (prof.sound ? 'вкл' : 'выкл');
   $('resumeBox').hidden = !prof.save;
   $('netName').value = prof.name;
+  drawLocs();
   $('netBackRow').hidden = !prof.net;
   if (prof.net) $('netBack').textContent = 'Вернуться в комнату ' + prof.net.code;
   if (!prof.friends) prof.friends = [{ name: 'Игрок 1', ai: false }, { name: 'Игрок 2', ai: false }, { name: 'Игрок 3', ai: false }];
@@ -366,7 +411,7 @@ function start(mode, players) {
   players.forEach((p, i) => p.color = i);
   ui.mode = mode; ui.g = new Game({ players }); ui.lastSeq = 0; ui.target = null; ui.suits = []; ui.earned = 0; ui.hold = false;
   ui.cover = false; ui.viewer = mode === 'friends' && humans().length > 1 ? -1 : humans()[0].id;
-  showGame(); after(true);
+  showGame(); after(true); dealAnim();
 }
 function resume() {
   const sv = prof.save; if (!sv) return;
@@ -395,7 +440,7 @@ function after(first) {
     if (first) continue;
     if (e.type === 'take') { beep('take'); fly(e); }
     if (e.type === 'chest') {
-      beep('chest');
+      beep('chest'); queuePop(e);
       const p = G.p(e.pid);
       if (ui.mode === 'ai' && p.kind === 'human') { p.coins += REWARD.chest; ui.earned += REWARD.chest; }
     }
@@ -500,7 +545,7 @@ function drawSeats() {
       ${p.shield ? '<span class="badge">щит</span>' : ''}
       <span class="ava" style="background:${COLORS[p.color % 8]}">${initials(p.name)}</span>
       <span class="nm ${s.cur === p.id && p.kind === 'ai' ? 'think' : ''}">${esc(p.name)}${p.kind === 'ai' && ui.mode !== 'ai' ? ' <small class="muted">(комп.)</small>' : ''}</span>
-      <span class="st"><span><span class="mini"></span> <b>${p.hand.length}</b></span><span>${chestIco} <b>${p.chests.length}</b></span></span>
+      <span class="st"><span><span class="fan"><span class="mini"></span><span class="mini"></span><span class="mini"></span></span> <b>${p.hand.length}</b></span><span>${chestIco} <b>${p.chests.length}</b></span></span>
       ${notes ? `<span class="notes">${notes}</span>` : ''}
     </${tag}>`;
   }).join('');
@@ -635,7 +680,7 @@ function pickService(k) {
   const upd = () => {
     document.querySelectorAll('#svT button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.t === tgt)));
     document.querySelectorAll('#svT button').forEach(b => b.style.background = +b.dataset.t === tgt ? 'var(--gold)' : '');
-    document.querySelectorAll('#svT button').forEach(b => b.style.color = +b.dataset.t === tgt ? '#2a0c18' : '');
+    document.querySelectorAll('#svT button').forEach(b => b.style.color = +b.dataset.t === tgt ? 'var(--btnInk)' : '');
     document.querySelectorAll('#svR button').forEach(b => b.style.boxShadow = b.dataset.r === rk ? 'inset 0 0 0 3px var(--gold)' : '');
     $('svGo').disabled = tgt == null || (sv.need.includes('rank') && !rk);
   };
@@ -691,6 +736,7 @@ function showEnd() {
     extra = `<p style="font-size:18px">${won ? (wins.length > 1 ? 'Ничья — ты среди лидеров!' : 'Победа!') : 'В этот раз не вышло.'} Монет за партию: <b style="color:var(--gold)">+${ui.earned}</b></p>`;
   } else beep('win');
   const isNet = ui.mode === 'online', host = isNet && net.view && net.view.host;
+  if (ui.mode === 'friends' || wins.includes(ui.viewer)) confetti();
   sheet(`<h2>Партия окончена</h2>${extra}
     ${ranking.map(p => `<div class="res ${wins.includes(p.id) ? 'win' : ''}"><b>${1 + ranking.filter(q => q.chests.length > p.chests.length).length}</b><span>${esc(p.name)}<br><small class="muted">${p.chests.map(short).join(' ') || '—'}</small></span><span>${chestIco} <b>${p.chests.length}</b></span></div>`).join('')}
     <div class="actrow"><button class="btn" id="again" ${isNet && !host ? 'disabled' : ''}>${isNet && !host ? 'Новую партию начнёт создатель комнаты' : 'Ещё партия'}</button><button class="btn alt" id="endMenu">В меню</button></div>`);
@@ -804,6 +850,7 @@ function applyView(v) {
     closeSheet(); $('lobby').classList.add('hide'); showGame();
   }
   after(fresh);
+  if (fresh && v.game.turnNo <= 1 && v.game.seq <= 30) dealAnim();
 }
 
 function netSchedule() {
@@ -889,8 +936,93 @@ $('netCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('netJoi
 $('netName').oninput = e => { prof.name = e.target.value; saveProf(); $('myName').value = prof.name; };
 $('netBack').onclick = () => { if (prof.net) { $('netCode').value = prof.net.code; enterRoom('join', { code: prof.net.code }); } };
 
+/* ================= ЛОКАЦИИ ================= */
+const { LOCS, FX, OYU } = window.SunduchokLocs;
+if (!Array.isArray(prof.locs)) prof.locs = ['home'];
+if (!LOCS.some(l => l.id === prof.loc)) prof.loc = 'home';
+const sceneSVG = (l, cls) => `<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" ${cls || ''} aria-hidden="true">${l.scene}</svg>`;
+function applyLoc(id) {
+  const l = LOCS.find(x => x.id === id) || LOCS[0];
+  const st = document.documentElement.style, v = l.vars;
+  const map = { bg: '--bg', bg2: '--bg2', bg3: '--bg3', line: '--line', gold: '--gold', gold2: '--gold2', ink: '--ink', mute: '--mute', btnInk: '--btnInk', btnShadow: '--btnShadow' };
+  for (const k in map) st.setProperty(map[k], v[k]);
+  st.setProperty('--back', l.back);
+  $('scene').innerHTML = sceneSVG(l);
+  const orn = $('orn');
+  if (l.ornament) { orn.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34' style='color:${v.gold}'>${l.ornament}</svg>`)}")`; orn.hidden = false; }
+  else orn.hidden = true;
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = v.bg;
+  FX.start(l.fx);
+}
+function drawLocs() {
+  $('locs').innerHTML = LOCS.map(l => {
+    const own = prof.locs.includes(l.id), on = prof.loc === l.id;
+    const btn = on ? `<button class="btn small" disabled>Выбрано</button>`
+      : own ? `<button class="btn alt small" data-loc="${l.id}">Выбрать</button>`
+      : `<button class="btn small" data-buy="${l.id}" ${prof.coins < l.price ? 'disabled' : ''}><span class="coin"></span>Открыть за ${l.price}</button>`;
+    return `<article class="loc ${on ? 'on' : ''}">${sceneSVG(l)}<div><b>${esc(l.name)}</b><small>${esc(l.desc)}</small>${btn}</div></article>`;
+  }).join('');
+}
+$('locs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.buy) {
+    const l = LOCS.find(x => x.id === b.dataset.buy);
+    if (!l || prof.coins < l.price) return;
+    prof.coins -= l.price; prof.locs.push(l.id); prof.loc = l.id; beep('chest');
+  } else if (b.dataset.loc) { prof.loc = b.dataset.loc; beep('tap'); }
+  saveProf(); applyLoc(prof.loc); drawMenu();
+});
+
+/* ---------- раздача, сундучок, конфетти ---------- */
+function dealAnim() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const G = g(); if (!G) return;
+  const W = innerWidth, H = innerHeight, n = G.s.players.length;
+  for (let i = 0; i < Math.min(26, n * 5); i++) {
+    const pid = i % n, el = seatEl(pid) || $('hand'); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    const d = document.createElement('div');
+    d.className = 'fly'; d.innerHTML = '<div class="cback"></div>';
+    d.style.left = (W / 2 - 25) + 'px'; d.style.top = (H / 2 - 35) + 'px'; d.style.opacity = '0';
+    document.body.appendChild(d);
+    setTimeout(() => {
+      d.style.opacity = '1';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        d.style.transform = `translate(${r.left + r.width / 2 - W / 2}px,${r.top + 20 - H / 2}px) rotate(${(Math.random() - .5) * 40}deg) scale(.7)`;
+        setTimeout(() => { d.style.opacity = '0'; }, 500);
+        setTimeout(() => d.remove(), 1200);
+      }));
+    }, i * 45);
+  }
+}
+const popQ = [];
+let popBusy = false;
+function queuePop(e) { popQ.push(e); if (!popBusy) nextPop(); }
+function nextPop() {
+  const e = popQ.shift(); if (!e) { popBusy = false; return; }
+  popBusy = true;
+  const G = g(), who = G ? G.p(e.pid).name : '';
+  const box = $('pop');
+  box.innerHTML = `<div class="pc"><svg viewBox="0 0 36 32"><use href="#chestOpen"/></svg><div class="cards4">${SUITS.map(x => cardHTML(e.rank + x)).join('')}</div><p>${esc(who)}<br>сундучок «${esc(rname(e.rank))}»</p></div>`;
+  setTimeout(() => { box.innerHTML = ''; nextPop(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 1700);
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('confetti'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#f2b544', '#ffd27a', '#d7263d', '#3f8fd2', '#2fa37a', '#fbefe3', '#8e5bd6'];
+  const ps = Array.from({ length: 160 }, () => ({ x: c.width / 2 + (Math.random() - .5) * 80, y: c.height * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6, s: 5 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function f(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of ps) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }
+    if (t - t0 < 3200) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height);
+  })(t0);
+}
+
 /* ---------- запуск ---------- */
 function boot(data) {
+  applyLoc(prof.loc);
   drawMenu();
   const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   if (/^[A-Z0-9]{5}$/.test(room)) {
