@@ -789,9 +789,12 @@ async function enterRoom(action, extra) {
 function applyView(v) {
   if (!v || (v.code === net.code && v.v < net.v)) return;
   const prevRound = net.view && net.view.round, prevPhase = net.view && net.view.phase;
+  const same = !!net.view && v.code === net.code && v.v === net.v && v.phase === prevPhase;
   net.code = v.code; net.v = v.v; net.view = v;
   prof.net = { code: v.code }; saveProf();
   if (v.me < 0) { netStop(); prof.net = null; saveProf(); toMenu(); netErr('Тебя нет в этой комнате'); return; }
+  if (same && v.phase === 'lobby' && !$('lobby').classList.contains('hide')) return;
+  if (same && v.phase === 'game' && ui.g && ui.mode === 'online' && !$('game').classList.contains('hide')) { schedule(); return; }
   if (v.phase === 'lobby') { ui.g = null; ui.mode = 'online'; clearTimeout(net.tickT); showLobby(); return; }
   const fresh = !ui.g || ui.mode !== 'online' || prevRound !== v.round || prevPhase !== 'game';
   ui.mode = 'online';
