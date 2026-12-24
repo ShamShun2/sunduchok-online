@@ -267,6 +267,7 @@
       if (key === 'bonus' && p.bonusUsed) return { ok: false, why: 'Уже был в этой игре' };
       if (key === 'bonus' && s.cur === pid) return { ok: false, why: 'Сейчас и так твой ход' };
       if (key === 'bonus' && !p.hand.length) return { ok: false, why: 'Нет карт' };
+      if (key === 'bonus' && s.pendingBonus != null && s.pendingBonus !== pid) return { ok: false, why: 'Бонус-ход уже взял другой игрок' };
       if (!sv.once && s.usedThisTurn[pid]) return { ok: false, why: 'Одна услуга за ход' };
       if (key === 'retry' && !(s.lastMiss === pid && s.turn.step === 'rank')) return { ok: false, why: 'Только сразу после своего промаха' };
       if (key === 'hint' && s.cur !== pid) return { ok: false, why: 'Только в свой ход' };

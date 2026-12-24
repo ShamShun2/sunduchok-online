@@ -431,6 +431,7 @@ function resume() {
   const sv = prof.save; if (!sv) return;
   try {
     ui.mode = sv.mode; ui.g = Game.fromJSON(sv.game); ui.viewer = sv.viewer; ui.earned = sv.earned || 0;
+    if (ui.mode === 'ai' && ui.g.p(ui.viewer)) ui.g.p(ui.viewer).coins = prof.coins;
     ui.lastSeq = ui.g.s.seq; ui.target = null; ui.suits = []; ui.hold = false;
     ui.cover = false; if (ui.mode === 'friends' && humans().length > 1) ui.viewer = -1;
     showGame(); after(true);
@@ -466,6 +467,7 @@ function after(first) {
   if (ui.mode === 'friends' && !G.over) {
     const cur = G.cur;
     if (cur.kind === 'human' && cur.id !== ui.viewer && humans().length > 1) ui.cover = true;
+    if (cur.kind === 'human' && cur.id === ui.viewer) ui.cover = false;
     if (cur.kind === 'human' && humans().length === 1) ui.viewer = cur.id;
   }
   if (ui.mode !== 'online') { if (G.over) { prof.save = null; } else { prof.save = { mode: ui.mode, game: G.toJSON(), viewer: ui.viewer, earned: ui.earned }; } }
@@ -666,7 +668,7 @@ function drawCover() {
 }
 
 /* ================= МАГАЗИН ================= */
-function sheet(html) { $('sheet').innerHTML = `<button class="icon x" id="shX" aria-label="Закрыть">✕</button>` + html; $('overlay').classList.remove('hide'); $('shX').onclick = closeSheet; }
+function sheet(html) { $('sheet').onclick = null; $('sheet').innerHTML = `<button class="icon x" id="shX" aria-label="Закрыть">✕</button>` + html; $('overlay').classList.remove('hide'); $('shX').onclick = closeSheet; }
 function closeSheet() { $('overlay').classList.add('hide'); }
 $('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
